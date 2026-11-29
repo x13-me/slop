@@ -72,6 +72,19 @@ Full code for each rule: read `references/isabel-rules.md`.
 
 ## The house style (this user)
 
+Formatting, in any Nix file:
+
+- **Pack repeated dotted paths into nested attrsets.** When two or more dotted
+  paths share a prefix, write it once as a nested set:
+  `services.foo = { enable = true; port = 80; };` — never
+  `services.foo.enable = true;` next to `services.foo.port = 80;`.
+  A lone leaf stays dotted: `security.rtkit.enable = true;` needs no packing.
+- **Prefer lexicographical (`0-9a-z`) order where order doesn't matter** — attrset
+  keys, package lists, key lists. Attrset key order never carries semantics; list
+  order sometimes does (concatenation order, `mkBefore`/`mkAfter`,
+  ordering-sensitive rules), so sort only what order leaves free. `keep-sorted`
+  enforces its marked single-line lists; this preference covers everything else.
+
 Small library flakes (`waveform-nix` / `openchamber-nix` template):
 
 - **Input:** github ref:
@@ -102,7 +115,7 @@ Small library flakes (`waveform-nix` / `openchamber-nix` template):
 - **CI depends on it:** `flake-build-action` infers runners from `config.nixpkgs.hostPlatform.system`,
   so `formatter.<system>`, `checks`, and correct `hostPlatform` are load-bearing, not cosmetic.
 
-Skeletons and the `extpkgs`/`requirePackage` pattern: read `references/house-style.md` and copy verbatim.
+Skeletons and the `extpkgs`/`requirePackage` pattern: read `references/house-style.md` and copy verbatim. Formatting before/after at the end of the same file.
 
 ## Workflow
 
@@ -115,4 +128,5 @@ Skeletons and the `extpkgs`/`requirePackage` pattern: read `references/house-sty
    via `wrapProgram --suffix LD_LIBRARY_PATH :` (not `NIX_LDFLAGS` — build-time only,
    invisible to dlopen) for `.deb` unpacks.
 5. Verify: `nix flake check` (exercises `checks.formatting`), `nix build .#<name>`,
-   `nixfmt` clean, no `system:` arg to `nixosSystem`, no `import nixpkgs {}` without `system`, no flake-utils.
+   `nixfmt` clean, no `system:` arg to `nixosSystem`, no `import nixpkgs {}` without `system`, no flake-utils,
+   repeated dotted prefixes packed, order-free lists in `0-9a-z` order.

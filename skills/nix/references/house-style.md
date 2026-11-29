@@ -225,3 +225,37 @@ stdenv.mkDerivation {
   };
 }
 ```
+
+## Formatting (packing and ordering)
+
+Two preferences for any Nix file — module bodies, host configs, packages:
+
+```nix
+# BAD — repeated dotted prefixes, unsorted keys and lists
+{
+  services.grafana.enable = true;
+  services.grafana.settings.server.domain = "grafana.x13.me";
+  environment.systemPackages = [ pkgs.vlc pkgs.git pkgs.hello ];
+}
+
+# GOOD — prefix packed once, keys and order-free lists lexicographical (0-9a-z)
+{
+  environment.systemPackages = [
+    pkgs.git
+    pkgs.hello
+    pkgs.vlc
+  ];
+  services.grafana = {
+    enable = true;
+    settings.server.domain = "grafana.x13.me"; # lone sub-leaf: dotted is fine
+  };
+}
+```
+
+- Pack any prefix two or more dotted paths share; a single leaf needs no
+  packing (`security.rtkit.enable = true;`).
+- `0-9a-z` means digits before letters. Attrset key order never carries
+  semantics; list order sometimes does (concatenation order, `mkBefore`/`mkAfter`,
+  ordering-sensitive rules) — order those for meaning, not alphabet.
+- `keep-sorted` enforces the marked single-line lists (see `nix/formatter.nix`);
+  this preference covers everything it doesn't mark.
